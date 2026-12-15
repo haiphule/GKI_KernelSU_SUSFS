@@ -1,0 +1,5 @@
+# Exact stock kernel build date for nezha OS4.0.7.0.XPACNXM, reported verbatim in
+# /proc/version. Firmware-specific: re-read it from the stock boot.img and update it
+# after every system update, or delete this file to fall back to the pipeline default.
+# Read from the stock kernel with: strings boot.img | grep 'Linux version'
+Tue Sep  8 15:08:49 UTC 2026

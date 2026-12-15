@@ -38,6 +38,26 @@ runs:
         BRAND="${{ inputs.brand_name }}"
         KEEP_KMI="${{ inputs.keep_kmi }}"
 
+        # stock:<release> makes the kernel report exactly <release> as its
+        # version string, in place of the git commit hash and build id it
+        # would otherwise compute. Any other brand name behaves as upstream.
+        case "$BRAND" in
+          stock:*)
+            STOCK_RELEASE="${BRAND#stock:}"
+            if ! printf '%s' "$STOCK_RELEASE" | grep -Eq '^[0-9A-Za-z.+-]+$'; then
+              echo "::error title=stock version string::unsafe characters in '$STOCK_RELEASE'" >&2
+              exit 1
+            fi
+            grep -q 'scm_version}"' scripts/setlocalversion \
+              || { echo "::error title=stock version string::unexpected last line in scripts/setlocalversion" >&2; exit 1; }
+            sed -i '$d' scripts/setlocalversion \
+              && echo "echo \"$STOCK_RELEASE\"" >> scripts/setlocalversion
+            chmod +x scripts/setlocalversion
+            tail -n 1 scripts/setlocalversion
+            exit 0
+            ;;
+        esac
+
         if [ -z "$BRAND" ]; then
           echo "brand_name is empty, keeping stock kernel version string"
           exit 0
